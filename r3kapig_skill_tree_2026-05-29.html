@@ -158,11 +158,11 @@ footer{margin-top:46px;padding-top:22px;border-top:1px solid var(--line);font-fa
 
   <div class="toolbar">
     <div class="search"><input id="q" type="text" placeholder="搜索 / Search…  e.g. LLL, SQL Injection, 堆溢出"></div>
-    <button class="btn" id="expand">+ 全部展开</button>
-    <button class="btn" id="collapse">− 全部折叠</button>
-    <button class="btn" id="tagged">◧ 仅看已标注</button>
-    <button class="btn" id="exportBtn">⤓ 导出静态版</button>
-    <button class="btn" id="resetTags">↺ 重置标签</button>
+    <button class="btn" id="expand">+ Expand all</button>
+    <button class="btn" id="collapse">− Collapse all</button>
+    <button class="btn" id="tagged">◧ Tagged only</button>
+    <button class="btn" id="exportBtn">⤓ Export static</button>
+    <button class="btn" id="resetTags">↺ Reset tags</button>
   </div>
 
   <div class="tree" id="tree"></div>
@@ -221,8 +221,8 @@ function coursePill(n){
   const code=courseOf(n);
   const span=document.createElement('span');
   span.className='course '+(code?'set':'empty');
-  span.textContent=code||'+ 课程';
-  span.title=code?'点击编辑课程号':'点击添加课程号';
+  span.textContent=code||'+ Course';
+  span.title=code?'Click to edit course number':'Click to add course number';
   span.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); editCourse(n, span); });
   return span;
 }
@@ -246,15 +246,15 @@ function renderWrap(n, wrap){
 }
 function editBtn(n, wrap){
   const b=document.createElement('span');
-  b.className='editbtn'; b.textContent='✎'; b.title='编辑标签与翻译';
+  b.className='editbtn'; b.textContent='✎'; b.title='Edit label and translation';
   b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); enterEdit(n, wrap); });
   return b;
 }
 function enterEdit(n, wrap){
   const li=document.createElement('input'); li.className='ed-lbl'; li.value=labelOf(n); li.placeholder='标签';
   const ti=document.createElement('input'); ti.className='ed-tr';  ti.value=trOf(n);    ti.placeholder='英文翻译（可选）';
-  const ok=document.createElement('span'); ok.className='ed-act ok'; ok.textContent='✓'; ok.title='保存';
-  const no=document.createElement('span'); no.className='ed-act no'; no.textContent='✕'; no.title='取消';
+  const ok=document.createElement('span'); ok.className='ed-act ok'; ok.textContent='✓'; ok.title='Save';
+  const no=document.createElement('span'); no.className='ed-act no'; no.textContent='✕'; no.title='Cancel';
   wrap.innerHTML=''; wrap.append(li,ti,ok,no);
   li.focus(); li.select();
   let done=false;
@@ -276,16 +276,16 @@ function enterEdit(n, wrap){
 // ---- delete with undo ----
 function delBtn(n){
   const b=document.createElement('span');
-  b.className='delbtn'; b.textContent='🗑'; b.title='删除该节点';
+  b.className='delbtn'; b.textContent='🗑'; b.title='Delete this node';
   b.addEventListener('click',e=>{
     e.preventDefault(); e.stopPropagation();
     const isBranch=!!(n.c && n.c.some(c=>!isDel(c)));
     if(isBranch){
       const cnt=countLeaves(n);
-      if(!confirm(`删除「${labelOf(n)}」及其下 ${cnt} 个技能点？`)) return;
+      if(!confirm(`Delete "${labelOf(n)}" and its ${cnt} skill node(s)?`)) return;
     }
     del[n.id]=true; saveDel(); renderAll();
-    showToast(`已删除「${labelOf(n)}」`, ()=>{ delete del[n.id]; saveDel(); renderAll(); });
+    showToast(`Deleted "${labelOf(n)}"`, ()=>{ delete del[n.id]; saveDel(); renderAll(); });
   });
   return b;
 }
@@ -294,7 +294,7 @@ function showToast(msg, undoFn){
   const t=document.getElementById('toast');
   t.innerHTML='';
   const span=document.createElement('span'); span.textContent=msg;
-  const u=document.createElement('span'); u.className='undo'; u.textContent='↩ 撤销';
+  const u=document.createElement('span'); u.className='undo'; u.textContent='↩ Undo';
   u.addEventListener('click',()=>{ clearTimeout(toastTimer); t.classList.remove('show'); undoFn(); });
   t.append(span,u);
   t.classList.add('show');
@@ -419,7 +419,7 @@ let taggedOnly=false;
 const taggedBtn=document.getElementById('tagged');
 taggedBtn.onclick=()=>{
   taggedOnly=!taggedOnly;
-  taggedBtn.textContent= taggedOnly ? '◨ 显示全部' : '◧ 仅看已标注';
+  taggedBtn.textContent= taggedOnly ? '◨ Show all' : '◧ Tagged only';
   taggedBtn.style.color = taggedOnly ? 'var(--accent)' : '';
   taggedBtn.style.borderColor = taggedOnly ? 'var(--accent)' : '';
   applyTaggedFilter();
@@ -445,7 +445,7 @@ function applyTaggedFilter(){
 
 // reset tags
 document.getElementById('resetTags').onclick=()=>{
-  if(!confirm('清除你所有的自定义编辑（标签、翻译、课程、删除），恢复默认？')) return;
+  if(!confirm('Clear all your custom edits (tags, translations, courses, deletions) and restore defaults?')) return;
   ov={}; saveOv(); del={}; saveDel();
   location.reload();
 };
