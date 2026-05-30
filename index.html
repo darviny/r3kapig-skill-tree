@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>r3kapig 技能栈 1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e0f;
+  --bg2:#0e1416;
+  --panel:#101719;
+  --line:#1c2a2d;
+  --line2:#26393d;
+  --txt:#c7d3d4;
+  --dim:#5e7174;
+  --faint:#3a4b4e;
+  --accent:#3ff5c0;
+  --crypto:#3ff5c0;
+  --misc:#ffb454;
+  --pwn:#ff5d73;
+  --web:#5db4ff;
+  --reverse:#c08bff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(900px 500px at 80% -10%, rgba(63,245,192,.06), transparent 60%),
+    radial-gradient(700px 400px at 0% 100%, rgba(192,139,255,.05), transparent 55%),
+    linear-gradient(rgba(255,255,255,.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.012) 1px, transparent 1px);
+  background-size:auto,auto,38px 38px,38px 38px;
+  color:var(--txt);
+  font-family:'Noto Sans SC',system-ui,sans-serif;
+  line-height:1.55;
+  min-height:100vh;
+  padding:0 0 80px;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* ---- header ---- */
+header{padding:54px 0 30px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.32em;color:var(--dim);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:8px;height:8px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px var(--accent);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(34px,6vw,62px);letter-spacing:-.02em;color:#eef6f5;line-height:1}
+h1 .v{color:var(--accent);font-weight:500}
+.sub{margin-top:16px;color:var(--dim);font-size:14px;max-width:560px}
+.sub b{color:var(--txt);font-weight:500}
+
+/* ---- stats / legend ---- */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:28px 0 6px}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--c);padding:13px 14px;border-radius:7px;cursor:pointer;transition:.18s;text-align:left}
+.stat:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 8px 30px -12px var(--c)}
+.stat .name{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:.05em;color:var(--c)}
+.stat .num{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:800;color:#eef6f5;line-height:1.1;margin-top:6px}
+.stat .lbl{font-size:11px;color:var(--dim);margin-top:1px}
+
+/* ---- toolbar ---- */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:30px 0 18px}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--txt);font-family:'JetBrains Mono',monospace;font-size:13px;padding:11px 14px 11px 36px;border-radius:7px;outline:none;transition:.18s}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(63,245,192,.12)}
+.search input::placeholder{color:var(--faint)}
+.search::before{content:"❯";position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:13px}
+.btn{background:var(--bg2);border:1px solid var(--line2);color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:12px;padding:11px 15px;border-radius:7px;cursor:pointer;transition:.16s;letter-spacing:.04em}
+.btn:hover{color:var(--txt);border-color:var(--accent)}
+
+/* ---- tree ---- */
+.tree{margin-top:8px}
+details{position:relative}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;transition:background .14s;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:rgba(255,255,255,.028)}
+.tw{position:relative;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint);width:14px;text-align:center;flex:none;transition:.18s}
+details[open]>summary>.tw{color:var(--c,var(--accent));transform:rotate(90deg)}
+.leaf-dot{width:14px;flex:none;text-align:center;color:var(--faint);font-size:9px}
+.lbl{font-size:14.5px}
+.tr{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-style:normal;color:var(--faint);margin-left:7px;letter-spacing:.01em}
+.kids{margin-left:13px;padding-left:14px;border-left:1px solid var(--line)}
+
+/* category rows */
+.cat>summary{padding:13px 12px;margin-top:14px;background:linear-gradient(90deg,var(--panel),transparent);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:8px}
+.cat>summary .lbl{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:16px;letter-spacing:.06em;color:var(--c)}
+.cat>summary .tr{color:color-mix(in srgb,var(--c) 55%, var(--dim));font-size:12px}
+.cat>summary .tw{color:var(--c);font-size:12px}
+.cat>summary:hover{background:linear-gradient(90deg,var(--bg2),transparent)}
+.cat .count{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);background:var(--bg);border:1px solid var(--line);padding:2px 9px;border-radius:20px}
+.cat>.kids{border-left:1px dashed color-mix(in srgb,var(--c) 35%, transparent);margin-left:18px}
+
+/* branch nodes (have children) */
+.branch>summary .lbl{color:var(--txt);font-weight:500}
+.branch>summary .tr{color:var(--dim)}
+.branch>summary .tw{color:var(--c)}
+.bcount{margin-left:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint)}
+
+/* leaves */
+.leaf{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:6px}
+.leaf .lbl{color:var(--dim);font-size:13.5px}
+.leaf:hover{background:rgba(255,255,255,.022)}
+.leaf:hover .lbl{color:var(--txt)}
+.leaf .leaf-dot{color:color-mix(in srgb,var(--c) 60%, var(--faint))}
+
+mark{background:rgba(63,245,192,.22);color:#eef6f5;border-radius:2px;padding:0 1px}
+.hidden{display:none!important}
+
+/* ---- course tags ---- */
+.spacer{flex:1 1 auto}
+.course{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:5px;white-space:nowrap;cursor:pointer;transition:.14s;flex:none;border:1px solid transparent;margin-left:8px}
+.course.set{color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 12%, transparent);border-color:color-mix(in srgb,var(--c,var(--accent)) 30%, transparent)}
+.course.set:hover{background:color-mix(in srgb,var(--c,var(--accent)) 22%, transparent)}
+.course.empty{color:var(--faint);background:transparent;border:1px dashed var(--line2);opacity:0;transition:opacity .14s}
+.leaf:hover .course.empty, summary:hover .course.empty{opacity:1}
+.course.empty:hover{color:var(--dim);border-color:var(--dim)}
+.course-input{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;width:88px;background:var(--bg);border:1px solid var(--accent);color:#eef6f5;border-radius:5px;padding:2px 6px;outline:none;flex:none;margin-left:8px}
+.cat>summary .course.set{font-size:11px}
+
+/* label + translation editing */
+.lblwrap{display:inline-flex;align-items:baseline;gap:0;min-width:0}
+.editbtn{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);cursor:pointer;flex:none;padding:0 6px;opacity:0;transition:opacity .14s,color .14s;border-radius:4px}
+.leaf:hover .editbtn, summary:hover .editbtn{opacity:1}
+.editbtn:hover{color:var(--accent)}
+.ed-lbl,.ed-tr{font-size:13.5px;background:var(--bg);border:1px solid var(--accent);color:#eef6f5;border-radius:5px;padding:2px 7px;outline:none}
+.ed-lbl{font-family:'Noto Sans SC',sans-serif;min-width:120px}
+.ed-tr{font-family:'JetBrains Mono',monospace;font-size:12px;min-width:130px;margin-left:6px;border-color:var(--line2)}
+.ed-tr:focus{border-color:var(--accent)}
+.ed-act{cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:13px;padding:2px 7px;margin-left:5px;border-radius:5px;flex:none;border:1px solid var(--line2)}
+.ed-act.ok{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.ed-act.no{color:var(--pwn)}
+.ed-act:hover{background:rgba(255,255,255,.05)}
+.delbtn{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);cursor:pointer;flex:none;padding:0 5px;opacity:0;transition:opacity .14s,color .14s;border-radius:4px}
+.leaf:hover .delbtn, summary:hover .delbtn{opacity:1}
+.delbtn:hover{color:var(--pwn)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--pwn);color:var(--txt);font-size:13px;padding:11px 16px;border-radius:8px;box-shadow:0 10px 40px -12px rgba(0,0,0,.7);display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast .undo{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--accent);cursor:pointer;white-space:nowrap}
+.toast .undo:hover{text-decoration:underline}
+
+footer{margin-top:46px;padding-top:22px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media(max-width:680px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .wrap{padding:0 16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">SKILL TREE / CTF KNOWLEDGE MAP</div>
+    <h1>r3kapig <span class="v">技能栈 v1.0</span></h1>
+    <p class="sub">完整能力图谱：悬停节点点击 <b>✎</b> 编辑标签/翻译、<b>🗑</b> 删除节点（可撤销）、课程标签编辑课程号 —— 修改保存在本地浏览器。「导出静态版」把当前编辑固化为独立文件。</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search"><input id="q" type="text" placeholder="搜索 / Search…  e.g. LLL, SQL Injection, 堆溢出"></div>
+    <button class="btn" id="expand">+ 全部展开</button>
+    <button class="btn" id="collapse">− 全部折叠</button>
+    <button class="btn" id="tagged">◧ 仅看已标注</button>
+    <button class="btn" id="exportBtn">⤓ 导出静态版</button>
+    <button class="btn" id="resetTags">↺ 重置标签</button>
+  </div>
+
+  <div class="tree" id="tree"></div>
+
+  <footer>
+    <span id="meta">// loading…</span>
+    <span>r3kapig 技能栈 1.0 — interactive view</span>
+  </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script id="data" type="application/json">{"l":"r3kapig技能栈1.0","id":"r3kapig技能栈1.0","t":"r3kapig Skill Stack 1.0","c":[{"l":"CRYPTO","id":"r3kapig技能栈1.0 > CRYPTO","c":[{"l":"Mathematical Foundations","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础","c":[{"l":"Algebra","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 基础代数","c":[{"l":"Group, Ring, Field","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 基础代数 > 群、环、域","course":"MATH 322"},{"l":"Field of Fractions, Field Extensions","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 基础代数 > 分式域、域扩张"},{"l":"Introduction to Number Theory","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 基础代数 > 初等数论"},{"l":"Integral Domain, Algebraic Number Field","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 基础代数 > 整环、代数数域"}]},{"l":"Computational Number Theory","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论","c":[{"l":"Extended Euclidean Algorithm","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > （扩展）Euclid 算法"},{"l":"Chinese Remainder Theorem","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 中国剩余定理"},{"l":"Continued Fractions","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 连分数"},{"l":"Legendre-Jacobi-Kronecker Symbol","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > Legendre-Jacobi-Kronecker Symbol"},{"l":"Tonelli–Shanks Algorithm","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 模 p 平方根（Tonelli-Shanks）"},{"l":"Polynomial Congruences","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 模 p 多项式方程（组）求解","c":[{"l":"Hensel's Lemma","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 模 p 多项式方程（组）求解 > Hensel 引理"},{"l":"Resultant","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 模 p 多项式方程（组）求解 > Resultant"},{"l":"Gröbner Basis","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 模 p 多项式方程（组）求解 > Gröbner basis"}]},{"l":"Linear Algebra & Lattices","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 线性代数 & 格","c":[{"l":"Gaussian Elimination","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 线性代数 & 格 > 高斯消元","course":"MATH 221"},{"l":"Hermite & Smith Normal Forms","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 线性代数 & 格 > Hermite & Smith Normal Forms"},{"l":"LLL & BKZ","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 线性代数 & 格 > LLL & BKZ"},{"l":"CVP/SVP/SIS","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 线性代数 & 格 > CVP/SVP/SIS"},{"l":"Babai Nearest Plane","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 线性代数 & 格 > Babai nearest plane"}]},{"l":"Elliptic Curves","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 椭圆曲线","c":[{"l":"Group Structure (Addition Formula, Point Count)","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 椭圆曲线 > 群结构（加法公式，点的数量）"},{"l":"Curve Forms & Conversions","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 椭圆曲线 > 不同曲线形式及相互转换"},{"l":"Divisors","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 椭圆曲线 > 除子"},{"l":"Complex Multiplication","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 椭圆曲线 > Complex Multiplication"},{"l":"Weil & Tate pairing","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 椭圆曲线 > Weil & Tate pairing"}]},{"l":"Integer Factorization","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 整数分解","c":[{"l":"Pollard's p − 1 Algorithm","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 整数分解 > p-1"},{"l":"Williams's p + 1 Algorithm","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 整数分解 > p+1"},{"l":"Continued Fractions","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 整数分解 > 连分数"},{"l":"ECM","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 整数分解 > ECM"},{"l":"(MP)QS","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 整数分解 > (MP)QS"},{"l":"NFS","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 整数分解 > NFS"}]},{"l":"Primality Testing","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 素性检验","c":[{"l":"Fermat","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 素性检验 > Fermat"},{"l":"Lucas","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 素性检验 > Lucas"},{"l":"Miller Rabin","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 素性检验 > Miller Rabin"},{"l":"Cyclotomic Ring","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 素性检验 > 分圆环"}]},{"l":"Discrete Logarithm","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数","c":[{"l":"Pohlig–Hellman","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数 > Pohlig–Hellman"},{"l":"BSGS","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数 > BSGS"},{"l":"Pollard's Kangaroo Algorithm","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数 > Kangroo"},{"l":"Pollard's Rho algorithm","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数 > Pollard ρ"},{"l":"Elliptic Curve Cryptography","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数 > 特殊 ECC","c":[{"l":"Anomalous Curve","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数 > 特殊 ECC > anomalous curve"},{"l":"MOV attack","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数 > 特殊 ECC > MOV attack"}]},{"l":"Finite Fields","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数 > 有限域","c":[{"l":"Index Calculus","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数 > 有限域 > Index Calculus"},{"l":"NFS","id":"r3kapig技能栈1.0 > CRYPTO > 数学基础 > 计算数论 > 离散对数 > 有限域 > NFS"}]}]}]}]},{"l":"Cryptographic Theory","id":"r3kapig技能栈1.0 > CRYPTO > 密码理论","c":[{"l":"Shannon Cipher & Computational Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 密码理论 > Shannon Cipher & Computational Cipher"},{"l":"Computational Complexity","id":"r3kapig技能栈1.0 > CRYPTO > 密码理论 > 计算复杂性","course":"CPSC 221"},{"l":"OWF/PRG/PRF/PRP (Goldreich-Levin/Blum-Micali/Luby-Rackoff)","id":"r3kapig技能栈1.0 > CRYPTO > 密码理论 > OWF/PRG/PRF/PRP (Goldreich-Levin/Blum-Micali/Luby-Rackoff)"},{"l":"Commitment schemes","id":"r3kapig技能栈1.0 > CRYPTO > 密码理论 > Commitment schemes"},{"l":"Random Oracle Model","id":"r3kapig技能栈1.0 > CRYPTO > 密码理论 > Random Oracle Model"}]},{"l":"Encodings","id":"r3kapig技能栈1.0 > CRYPTO > 常见编码","c":[{"l":"Base64/Base32","id":"r3kapig技能栈1.0 > CRYPTO > 常见编码 > base64/base32"},{"l":"Hex","id":"r3kapig技能栈1.0 > CRYPTO > 常见编码 > hex"},{"l":"uuencode","id":"r3kapig技能栈1.0 > CRYPTO > 常见编码 > uuencode"},{"l":"urlencode","id":"r3kapig技能栈1.0 > CRYPTO > 常见编码 > urlencode"},{"l":"shellcode","id":"r3kapig技能栈1.0 > CRYPTO > 常见编码 > shellcode"},{"l":"Quoted-Printable","id":"r3kapig技能栈1.0 > CRYPTO > 常见编码 > Quoted-printable"},{"l":"HTML Entity Encoding","id":"r3kapig技能栈1.0 > CRYPTO > 常见编码 > HTML实体编码"},{"l":"Morse Code","id":"r3kapig技能栈1.0 > CRYPTO > 常见编码 > Morse Code"}]},{"l":"Classic Ciphers","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码","c":[{"l":"Monoalphabetic Substitution","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 单表替代","c":[{"l":"Caesar Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 单表替代 > 凯撒密码"},{"l":"Affine Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 单表替代 > 仿射密码"},{"l":"Shift Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 单表替代 > 移位密码"},{"l":"Simple Substitution Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 单表替代 > 简单替换密码"}]},{"l":"Polyalphabetic Substitution","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 多表替代","c":[{"l":"Vigenère Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 多表替代 > 维吉尼亚密码"},{"l":"Hill Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 多表替代 > 希尔密码"},{"l":"One-Time Pad","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 多表替代 > 一次一密"},{"l":"Playfair","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 多表替代 > Playfair"},{"l":"Kasiski Examination","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 多表替代 > 卡西斯基试验"},{"l":"Friedman Test","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 多表替代 > 弗里德曼试验"}]},{"l":"Others","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 其他","c":[{"l":"Bacon's Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 其他 > 培根密码"},{"l":"Rail Fence Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 其他 > 栅栏密码"},{"l":"Keyboard Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 其他 > 键盘密码"},{"l":"ADFGX","id":"r3kapig技能栈1.0 > CRYPTO > 古典密码 > 其他 > ADFGX"}]}]},{"l":"Stream Ciphers","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码","c":[{"l":"Common Stream Cipher Algorithms","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 常见序列密码算法","c":[{"l":"RC4","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 常见序列密码算法 > RC4"},{"l":"LFSR","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 常见序列密码算法 > LFSR"},{"l":"Salsa/Chacha","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 常见序列密码算法 > Salsa/Chacha"},{"l":"Rabbit","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 常见序列密码算法 > Rabbit"},{"l":"ZUC","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 常见序列密码算法 > 祖冲之（ZUC）"}]},{"l":"(CS)PRNG","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > (CS)PRNG","c":[{"l":"LCG","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > (CS)PRNG > LCG"},{"l":"PCG","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > (CS)PRNG > PCG"},{"l":"MT19937","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > (CS)PRNG > MT19937"},{"l":"xorshift","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > (CS)PRNG > xorshift"},{"l":"HASH-DRBG/HMAC-DRBG/CTR-DRBG","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > (CS)PRNG > HASH-DRBG/HMAC-DRBG/CTR-DRBG"},{"l":"Duel-EC-DRBG(Backdoored)","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > (CS)PRNG > Duel-EC-DRBG(Backdoored)"}]},{"l":"Correlation Attack","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 相关性攻击"},{"l":"Berlekamp-Massey Algorithm","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > Berlekamp-Massey算法"},{"l":"k-Error Linear Complexity Sequence","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > k错线性逼近序列"},{"l":"Differential, Cube Attacks, etc.","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 差分、立方攻击等"},{"l":"Fast Correlation Attack","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 快速相关攻击"},{"l":"Fault Injection, Side-Channel","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 故障注入、侧信道"},{"l":"Algebraic Attack","id":"r3kapig技能栈1.0 > CRYPTO > 序列密码 > 代数攻击"}]},{"l":"Block Ciphers","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码","c":[{"l":"Common Block Cipher Algorithms","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 常见分组密码算法","c":[{"l":"DES","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 常见分组密码算法 > DES"},{"l":"AES (Rijndael)","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 常见分组密码算法 > AES (Rijndael)"},{"l":"Twofish/Blowfish","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 常见分组密码算法 > Twofish/Blowfish"},{"l":"Serpent","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 常见分组密码算法 > Serpent"},{"l":"GOST","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 常见分组密码算法 > GOST"},{"l":"SM4","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 常见分组密码算法 > SM4"}]},{"l":"Block Cipher Structures","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > Block cipher 结构","c":[{"l":"Feistel","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > Block cipher 结构 > Feistel"},{"l":"SPN","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > Block cipher 结构 > SPN"},{"l":"Lai Massey","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > Block cipher 结构 > Lai Massey"}]},{"l":"Block Cipher Modes","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 分组模式","c":[{"l":"(Adaptive) CPA/CCA Attack Models","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 分组模式 > (Adaptive) CPA/CCA 等攻击模型"},{"l":"Padding Oracle","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 分组模式 > Padding Oracle"},{"l":"Compression Oracle","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 分组模式 > Compression Oracle"},{"l":"BEAST attack","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 分组模式 > BEAST attack"}]},{"l":"Differential, Integral Analysis","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 差分、积分等分析"},{"l":"Linear Cryptanalysis","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 线性分析"},{"l":"Fault Injection, Side-Channel","id":"r3kapig技能栈1.0 > CRYPTO > 分组密码 > 故障注入、侧信道"}]},{"l":"Hash","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数","c":[{"l":"Common Hashes","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > 常见 Hash","c":[{"l":"MD5","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > 常见 Hash > MD5"},{"l":"SHA0/SHA1","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > 常见 Hash > SHA0/SHA1"},{"l":"SHA2(SHA224/256/384/512)","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > 常见 Hash > SHA2(SHA224/256/384/512)"},{"l":"SHA3(Keccak)","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > 常见 Hash > SHA3(Keccak)"},{"l":"BLAKE2/BLAKE3","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > 常见 Hash > BLAKE2/BLAKE3"},{"l":"Argon2(Password Hashing)","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > 常见 Hash > Argon2(Password Hashing)"}]},{"l":"Rainbow Table / Brute Force","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > 彩虹表/暴力破解"},{"l":"Birthday Attack / Meet-in-the-Middle","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > 生日攻击/中间相遇攻击"},{"l":"Hash Construction Structures","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > Hash 构造结构","c":[{"l":"Merkle–Damgard","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > Hash 构造结构 > Merkle–Damgard","c":[{"l":"Length Extension Attack","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > Hash 构造结构 > Merkle–Damgard > 长度扩展攻击"}]},{"l":"Sponge Function","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > Hash 构造结构 > Sponge Function"}]},{"l":"MD5 fastcoll/chosen-prefix","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > MD5 fastcoll/chosen-prefix","c":[{"l":"Differential Cryptanalysis","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > MD5 fastcoll/chosen-prefix > 差分分析"},{"l":"Tunnels","id":"r3kapig技能栈1.0 > CRYPTO > 哈希函数 > MD5 fastcoll/chosen-prefix > Tunnels"}]}]},{"l":"Authentication & Integrity","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性","course":"CPSC 436S","c":[{"l":"MAC","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > MAC","c":[{"l":"ANSI CBC-MAC","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > MAC > ANSI CBC-MAC"},{"l":"Universal Hash Function & Carter-Wegman MAC","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > MAC > Universal Hash Function & Carter-Wegman MAC"},{"l":"HMAC","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > MAC > HMAC"}]},{"l":"Merkle Tree","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > Merkle Tree"},{"l":"KDF","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > KDF","c":[{"l":"HKDF","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > KDF > HKDF"},{"l":"PBKDF2","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > KDF > PBKDF2"}]},{"l":"MAC-then-Encrypt vs Encrypt-then-MAC","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > MAC-then-Encrypt vs Encrypt-then-MAC"},{"l":"AEAD","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > AEAD","c":[{"l":"GCM/OCB/SIV/Poly1305 Attacks (GCM nonce reuse, OCB2)","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > AEAD > GCM/OCB/SIV/Poly1305 及相关攻击（GCM nonce reuse、OCB2）"}]},{"l":"Authenticated Cipher","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > Authenticated Cipher","c":[{"l":"AEGIS","id":"r3kapig技能栈1.0 > CRYPTO > 认证与完整性 > Authenticated Cipher > AEGIS"}]}]},{"l":"Public-Key Cryptography","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码","c":[{"l":"Common Public-Key Algorithms","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 常见公钥加密算法","c":[{"l":"RSA","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 常见公钥加密算法 > RSA"},{"l":"ElGamal","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 常见公钥加密算法 > ElGamal"},{"l":"ECIES/DHIES","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 常见公钥加密算法 > ECIES/DHIES"},{"l":"Rabin","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 常见公钥加密算法 > Rabin"},{"l":"Paillier","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 常见公钥加密算法 > Paillier"}]},{"l":"RSA Related Attacks","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > RSA 相关攻击","c":[{"l":"Common Modulus Attack","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > RSA 相关攻击 > 共模攻击"},{"l":"Parity Oracle","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > RSA 相关攻击 > parity oracle"},{"l":"Bleichenbacher's Attack","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > RSA 相关攻击 > Bleichenbacher’s Attack"},{"l":"Hastad Broadcast","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > RSA 相关攻击 > Hastad Broadcast"},{"l":"FR related message","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > RSA 相关攻击 > FR related message"},{"l":"Short pad attack","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > RSA 相关攻击 > Short pad attack"},{"l":"Coppersmith's Method","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > RSA 相关攻击 > Coppersmith 方法","c":[{"l":"Partial d/p/dp LSB/MSB/Multiple-chunk Exposure","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > RSA 相关攻击 > Coppersmith 方法 > partial d/p/dp LSB/MSB/multiple-chunk exposure"},{"l":"Boneh Durfee attack","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > RSA 相关攻击 > Coppersmith 方法 > Boneh Durfee attack"}]}]},{"l":"Key Agreement","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 密钥协商","c":[{"l":"(EC)DH","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 密钥协商 > (EC)DH"},{"l":"(EC)MQV","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 密钥协商 > (EC)MQV"},{"l":"SIKE","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 密钥协商 > SIKE"}]},{"l":"Fault Injection, Side-Channel","id":"r3kapig技能栈1.0 > CRYPTO > 公钥密码 > 故障注入、侧信道"}]},{"l":"Signatures","id":"r3kapig技能栈1.0 > CRYPTO > 签名","c":[{"l":"Common Signature Algorithms","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > 常见签名算法","c":[{"l":"Schnorr","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > 常见签名算法 > Schnorr"},{"l":"ECDSA/EdDSA","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > 常见签名算法 > ECDSA/EdDSA"},{"l":"ElGamal","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > 常见签名算法 > ElGamal"},{"l":"BLS","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > 常见签名算法 > BLS"},{"l":"Lamport","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > 常见签名算法 > Lamport"}]},{"l":"(EC)DSA Nonce","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > (EC)DSA nonce 相关","c":[{"l":"Reuse Nonce","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > (EC)DSA nonce 相关 > reuse nonce"},{"l":"Partial Nonce Exposure","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > (EC)DSA nonce 相关 > partial nonce exposure"},{"l":"Related Nonce","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > (EC)DSA nonce 相关 > related nonce"}]},{"l":"Fault Injection, Side-Channel","id":"r3kapig技能栈1.0 > CRYPTO > 签名 > 故障注入、侧信道"}]},{"l":"Other Public-Key Algorithms","id":"r3kapig技能栈1.0 > CRYPTO > 其他公钥密码学相关算法","c":[{"l":"(Ring)LWE","id":"r3kapig技能栈1.0 > CRYPTO > 其他公钥密码学相关算法 > (Ring)LWE"},{"l":"NTRU","id":"r3kapig技能栈1.0 > CRYPTO > 其他公钥密码学相关算法 > NTRU"},{"l":"GGH","id":"r3kapig技能栈1.0 > CRYPTO > 其他公钥密码学相关算法 > GGH"},{"l":"CKKS","id":"r3kapig技能栈1.0 > CRYPTO > 其他公钥密码学相关算法 > CKKS"},{"l":"Knapsack","id":"r3kapig技能栈1.0 > CRYPTO > 其他公钥密码学相关算法 > Knapsack"}]}]},{"l":"MISC","id":"r3kapig技能栈1.0 > MISC","c":[{"l":"Blockchain","id":"r3kapig技能栈1.0 > MISC > 区块链","c":[{"l":"Ethereum Smart Contracts","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约","c":[{"l":"Interger Overflow","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > Interger Overflow"},{"l":"Re-Entrancy","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > Re-Entrancy"},{"l":"Randomness","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > Randomness"},{"l":"Airdrop Hunting","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > Airdrop Hunting"},{"l":"Short Address Attack","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > Short Address Attack"},{"l":"Delegatecall","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > Delegatecall"},{"l":"Uninitialized Storage Pointer","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > Uninitialized Storage Pointer"},{"l":"Arbitrary Writing","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > Arbitrary Writing"},{"l":"CREATE2","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > CREATE2"},{"l":"Jump Oriented Programming","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > Jump Oriented Programming"},{"l":"Return Oriented Programming","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > Return Oriented Programming"},{"l":"DeFi FLASHLOAN","id":"r3kapig技能栈1.0 > MISC > 区块链 > 以太坊智能合约 > DeFi FLASHLOAN"}]},{"l":"Public Chain Security","id":"r3kapig技能栈1.0 > MISC > 区块链 > 公链安全","c":[{"l":"Double-spending attack","id":"r3kapig技能栈1.0 > MISC > 区块链 > 公链安全 > Double-spending attack","c":[{"l":"51% attack","id":"r3kapig技能栈1.0 > MISC > 区块链 > 公链安全 > Double-spending attack > 51% attack"},{"l":"Finney attack","id":"r3kapig技能栈1.0 > MISC > 区块链 > 公链安全 > Double-spending attack > Finney attack"},{"l":"Race attack","id":"r3kapig技能栈1.0 > MISC > 区块链 > 公链安全 > Double-spending attack > Race attack"},{"l":"Vector76 attack","id":"r3kapig技能栈1.0 > MISC > 区块链 > 公链安全 > Double-spending attack > Vector76 attack"}]},{"l":"Block Withholding Attack","id":"r3kapig技能栈1.0 > MISC > 区块链 > 公链安全 > Block withholding attack"},{"l":"Selfish-Mining Attack","id":"r3kapig技能栈1.0 > MISC > 区块链 > 公链安全 > Selfish-Mining attack"}]}]},{"l":"Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写","c":[{"l":"Text Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 文本隐写","c":[{"l":"wbStego (TXT/ASC/PDF)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 文本隐写 > wbStego对txt、asc、pdf"}]},{"l":"Archives","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 压缩包","c":[{"l":"ZIP/RAR Fake Encryption","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 压缩包 > zip、rar伪加密"},{"l":"Known-Plaintext Attack (ZIP)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 压缩包 > zip 明文攻击"}]},{"l":"Image Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写","c":[{"l":"Structure","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构","c":[{"l":"IHDR(width, height, crc, etc...)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构 > IHDR(width, height, crc, etc…)"},{"l":"IDAT","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构 > IDAT"},{"l":"iDOT(special on Apple)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构 > iDOT(special on apple)"},{"l":"PLTE(In Indexed Type)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构 > PLTE(in indexed type)"},{"l":"Other chunk","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构 > other chunk…"},{"l":"zlib(Compress Method)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构 > zlib(compress method)"},{"l":"Deflate","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构 > deflate"},{"l":"Filter(5 modes)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构 > filter(5 modes)"},{"l":"Interlace(Nointerlace and Adam7)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构 > interlace(nointerlace and adam7)"},{"l":"Special Tools","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 结构 > special tools"}]},{"l":"Color Space Conversion","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 色域转换","c":[{"l":"RGB to YCrCb","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 色域转换 > rgb转YCrCb"}]},{"l":"Spatial Domain Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 空域隐写","c":[{"l":"LSB","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 空域隐写 > lsb"},{"l":"LSB with PLTE","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 空域隐写 > lsb with plte"},{"l":"LSBM","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 空域隐写 > LSBM"},{"l":"Tools like stegpy, cloaked-pixel","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 空域隐写 > tools like stegpy, cloaked-pixel and so on"},{"l":"AI","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 空域隐写 > AI"}]},{"l":"Frequency Domain Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 频域隐写","c":[{"l":"F3/F4/F5 (JPG compress only)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 频域隐写 > F3/F4/F5(jpeg compress only)"},{"l":"DCT","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 频域隐写 > DCT"},{"l":"FFT","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 频域隐写 > FFT"},{"l":"DWT","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 频域隐写 > DWT"},{"l":"Lifting Scheme","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 频域隐写 > lifting scheme"},{"l":"SVD","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 频域隐写 > SVD"},{"l":"BWM(res = src + α * secret_img/wav)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 频域隐写 > sepcial bwm tools(res = src + α * secret_img)"},{"l":"AI","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 频域隐写 > AI"}]},{"l":"Other Image Formats","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 其他图片格式","c":[{"l":"wbStego (BMP)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 其他图片格式 > bmp(wbStego)"},{"l":"BPG","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 图像隐写 > 其他图片格式 > bpg"}]}]},{"l":"Audio Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写","c":[{"l":"Structure","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 结构","c":[{"l":"WAV","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 结构 > WAV"},{"l":"MP3 (Block Reserved Word)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 结构 > MP3(block reserved word)"},{"l":"Tools","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 结构 > tools"}]},{"l":"Time-Domain Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 时域隐写","c":[{"l":"LSB","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 时域隐写 > lsb"},{"l":"Amplitude","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 时域隐写 > amplitude"},{"l":"Echo","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 时域隐写 > echo"}]},{"l":"Frequency Domain Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 频域隐写","c":[{"l":"LSB","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 频域隐写 > lsb"},{"l":"DCT","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 频域隐写 > DCT"},{"l":"FFT","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 频域隐写 > FFT"},{"l":"DWT","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 频域隐写 > DWT"},{"l":"Lifting Scheme","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 频域隐写 > lifting scheme"},{"l":"BWM(res = src + α * secret_img/wav)","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 频域隐写 > bwm(res = src + α * secret_img/wav)"}]},{"l":"MP3stego","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > MP3stego"},{"l":"Silenteye","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > silenteye"},{"l":"Audio Morse","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 音频morse"},{"l":"Spectrogram","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > 频谱图"},{"l":"Velato language","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 音频隐写 > Velato language"}]},{"l":"Video Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 视频隐写","c":[{"l":"GIF Convert","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 视频隐写 > GIF convert"},{"l":"APNG","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 视频隐写 > apng"},{"l":"Potplayer Frame-by-Frame","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 视频隐写 > Potplayer 逐帧"},{"l":"SSTV","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 视频隐写 > sstv"},{"l":"Timeline Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 视频隐写 > 时间线隐写"}]},{"l":"Other Steganography","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 其他隐写","c":[{"l":"SNOW","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 其他隐写 > snow"},{"l":"NTFS","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 其他隐写 > NTFS"},{"l":"pyc","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 其他隐写 > pyc"},{"l":"Base64 Stego","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 其他隐写 > base64 stego"},{"l":"Unicode Zero-Width","id":"r3kapig技能栈1.0 > MISC > 信息隐写 > 其他隐写 > unicode 0宽度"}]}]},{"l":"Traffic Analysis","id":"r3kapig技能栈1.0 > MISC > 流量分析","c":[{"l":"USB Traffic","id":"r3kapig技能栈1.0 > MISC > 流量分析 > usb流量","c":[{"l":"Keyboard","id":"r3kapig技能栈1.0 > MISC > 流量分析 > usb流量 > 键盘流量"},{"l":"Mouse","id":"r3kapig技能栈1.0 > MISC > 流量分析 > usb流量 > 鼠标流量"},{"l":"Other USB","id":"r3kapig技能栈1.0 > MISC > 流量分析 > usb流量 > 其他usb流量"},{"l":"Gamepad","id":"r3kapig技能栈1.0 > MISC > 流量分析 > usb流量 > 手柄流量"}]},{"l":"Bluetooth Traffic","id":"r3kapig技能栈1.0 > MISC > 流量分析 > 蓝牙流量"},{"l":"WiFi Traffic","id":"r3kapig技能栈1.0 > MISC > 流量分析 > wifi流量"},{"l":"Malicious Attack Traffic","id":"r3kapig技能栈1.0 > MISC > 流量分析 > 恶意攻击流量"}]},{"l":"Forensics","id":"r3kapig技能栈1.0 > MISC > 取证","c":[{"l":"Disk Forensics","id":"r3kapig技能栈1.0 > MISC > 取证 > 磁盘取证"},{"l":"Memory Forensics","id":"r3kapig技能栈1.0 > MISC > 取证 > 内存取证","c":[{"l":"Profiling","id":"r3kapig技能栈1.0 > MISC > 取证 > 内存取证 > profile 制作"}]},{"l":"MacOS Forensics","id":"r3kapig技能栈1.0 > MISC > 取证 > MacOS 取证","c":[{"l":"Keychain","id":"r3kapig技能栈1.0 > MISC > 取证 > MacOS 取证 > Keychain 取证"}]},{"l":"Windows Forensics","id":"r3kapig技能栈1.0 > MISC > 取证 > Windows 取证","c":[{"l":"Registry","id":"r3kapig技能栈1.0 > MISC > 取证 > Windows 取证 > 注册表取证"},{"l":"System Logs","id":"r3kapig技能栈1.0 > MISC > 取证 > Windows 取证 > 系统日志(event logs)取证"},{"l":"Timeline","id":"r3kapig技能栈1.0 > MISC > 取证 > Windows 取证 > 时间线取证"}]},{"l":"Linux Forensics","id":"r3kapig技能栈1.0 > MISC > 取证 > Linux 取证","c":[{"l":"Docker","id":"r3kapig技能栈1.0 > MISC > 取证 > Linux 取证 > docker 取证"},{"l":"Web Log","id":"r3kapig技能栈1.0 > MISC > 取证 > Linux 取证 > 网站日志分析"},{"l":"Mining Software","id":"r3kapig技能栈1.0 > MISC > 取证 > Linux 取证 > 挖矿软件取证"}]},{"l":"Data Recovery","id":"r3kapig技能栈1.0 > MISC > 取证 > 数据恢复"},{"l":"Drone Forensics","id":"r3kapig技能栈1.0 > MISC > 取证 > 无人机取证"},{"l":"Android Forensics","id":"r3kapig技能栈1.0 > MISC > 取证 > Android 取证","c":[{"l":"APK Reversing","id":"r3kapig技能栈1.0 > MISC > 取证 > Android 取证 > apk 逆向"},{"l":"Signal Backup","id":"r3kapig技能栈1.0 > MISC > 取证 > Android 取证 > signal backup取证"}]},{"l":"iOS Forensics","id":"r3kapig技能栈1.0 > MISC > 取证 > iOS 取证","c":[{"l":"Manifest.plist","id":"r3kapig技能栈1.0 > MISC > 取证 > iOS 取证 > Manifest.plist 解析"}]},{"l":"Browser Forensics","id":"r3kapig技能栈1.0 > MISC > 取证 > 浏览器取证","c":[{"l":"Saved Accounts","id":"r3kapig技能栈1.0 > MISC > 取证 > 浏览器取证 > 已保存的账号"},{"l":"Browser History","id":"r3kapig技能栈1.0 > MISC > 取证 > 浏览器取证 > 浏览记录"},{"l":"IndexedDB Forensics","id":"r3kapig技能栈1.0 > MISC > 取证 > 浏览器取证 > IndexedDB 取证"}]}]}]},{"l":"PWN","id":"r3kapig技能栈1.0 > PWN","c":[{"l":"Classic Pwning","id":"r3kapig技能栈1.0 > PWN > 传统 pwn","c":[{"l":"Stack Overflow","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出","c":[{"l":"Basic ROP","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 基础ROP","c":[{"l":"ret2text","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 基础ROP > ret2text"},{"l":"ret2shellcode","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 基础ROP > ret2shellcode"},{"l":"ret2syscall","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 基础ROP > ret2syscall"},{"l":"ret2libc","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 基础ROP > ret2libc"}]},{"l":"Intermediate ROP","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 中级ROP","c":[{"l":"ret2csu","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 中级ROP > ret2csu"},{"l":"ret2reg","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 中级ROP > ret2reg"},{"l":"BROP","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 中级ROP > BROP"}]},{"l":"Fancy ROP","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 花式ROP","c":[{"l":"Stack Pivoting","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 花式ROP > stack pivoting"},{"l":"Frame Faking","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 花式ROP > frame faking"},{"l":"Stack Smash","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 花式ROP > stack smash"}]},{"l":"Advanced ROP","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 高级ROP","c":[{"l":"ret2dl_runtime_resolve","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 高级ROP > ret2dl_runtime_resolve"},{"l":"SROP","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 高级ROP > SROP"},{"l":"ret2VDSO","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 高级ROP > ret2VDSO"},{"l":"JOP","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 栈溢出 > 高级ROP > JOP"}]}]},{"l":"Format String","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 格式化字符串","c":[{"l":"Format String on Stack","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 格式化字符串 > 栈上的格式化字符串"},{"l":"Format String on Heap","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 格式化字符串 > 堆上的格式化字符串"}]},{"l":"Integer Overflow","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 整数溢出","c":[{"l":"Upper-Bound Overflow","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 整数溢出 > 上界溢出"},{"l":"Lower-Bound Overflow","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 整数溢出 > 下界溢出"}]},{"l":"Type Confusion","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 类型混淆"},{"l":"Race Condition","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > 条件竞争"},{"l":"Heap Attacks (glibc)","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击","c":[{"l":"Basic Heap Vulnerabilities","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆漏洞","c":[{"l":"heap overflow","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆漏洞 > heap overflow"},{"l":"UAF","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆漏洞 > UAF"},{"l":"off-by-one","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆漏洞 > off-by-one"},{"l":"off-by-null","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆漏洞 > off-by-null"},{"l":"double-free","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆漏洞 > double-free"},{"l":"use-after-free","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆漏洞 > use-after-free"}]},{"l":"Basic Heap Exploitation","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆利用","c":[{"l":"overlapping","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆利用 > overlapping"},{"l":"unlink","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆利用 > unlink"},{"l":"tcache attack","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆利用 > tcache attack"},{"l":"fastbin attack","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆利用 > fastbin attack"},{"l":"largebin attack","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆利用 > largebin attack"},{"l":"unsortedbin attack","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 基础堆利用 > unsortedbin attack"}]},{"l":"Advanced Heap Exploitation","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 高级堆利用","c":[{"l":"house-of-spirit","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 高级堆利用 > house-of-spirit"},{"l":"house-of-lore","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 高级堆利用 > house-of-lore"},{"l":"house-of-force","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 高级堆利用 > house-of-force"},{"l":"house-of-einherjar","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 高级堆利用 > house-of-einherjar"},{"l":"hosue-of-orange","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 高级堆利用 > hosue-of-orange","t":"house-of-orange"},{"l":"house-of-roman","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 高级堆利用 > house-of-roman"},{"l":"house-of-storm","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 高级堆利用 > house-of-storm"},{"l":"house-of-botcake","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > glibc 堆攻击 > 高级堆利用 > house-of-botcake"}]}]},{"l":"musl libc Heap Exploitation","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > musl libc 堆利用"},{"l":"IO_File Attack","id":"r3kapig技能栈1.0 > PWN > 传统 pwn > IO_File攻击"}]},{"l":"Kernel Exploitation","id":"r3kapig技能栈1.0 > PWN > 内核利用","c":[{"l":"Fundamentals","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 前置知识","c":[{"l":"Operating Systems","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 前置知识 > 操作系统","course":"CPSC 213"},{"l":"Computer Organization","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 前置知识 > 计算机组成原理","course":"CPSC 313"}]},{"l":"Basic Concepts","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 基础概念","c":[{"l":"Ring Model","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 基础概念 > ring model"},{"l":"LKM","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 基础概念 > LKM"},{"l":"syscall","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 基础概念 > syscall"},{"l":"ioctl","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 基础概念 > ioctl"},{"l":"cred Structure","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 基础概念 > cred结构"}]},{"l":"Kernel Protections & Bypasses","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 内核保护及绕过","c":[{"l":"KASLR","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 内核保护及绕过 > KASLR"},{"l":"SMEP","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 内核保护及绕过 > SMEP"},{"l":"SMAP","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 内核保护及绕过 > SMAP"},{"l":"KPTI","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 内核保护及绕过 > KPTI"},{"l":"Chunk Isolation","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 内核保护及绕过 > 堆块隔离"},{"l":"FGkASLR","id":"r3kapig技能栈1.0 > PWN > 内核利用 > 内核保护及绕过 > FGkASLR"}]},{"l":"Linux Kernel Exploitation","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用","c":[{"l":"Common Heap Spray","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > 常用堆喷","c":[{"l":"userfault fd","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > 常用堆喷 > userfault fd"},{"l":"shm_file_data","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > 常用堆喷 > shm_file_data"},{"l":"timerfd_ctx","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > 常用堆喷 > timerfd_ctx"},{"l":"setxattr","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > 常用堆喷 > setxattr"},{"l":"sendmsg","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > 常用堆喷 > sendmsg"},{"l":"msg_msg","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > 常用堆喷 > msg_msg"},{"l":"seq_operations","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > 常用堆喷 > seq_operations"}]},{"l":"ret2usr","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > ret2usr"},{"l":"kernel UAF","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > kernel UAF"},{"l":"kernel ROP","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > kernel ROP"},{"l":"Double Fetch","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Linux内核利用 > Double Fetch"}]},{"l":"Windows Kernel Exploitation","id":"r3kapig技能栈1.0 > PWN > 内核利用 > Windows内核利用"},{"l":"OSX Kernel Exploitation","id":"r3kapig技能栈1.0 > PWN > 内核利用 > OSX内核利用"},{"l":"Android Kernel Exploitation","id":"r3kapig技能栈1.0 > PWN > 内核利用 > android内核利用"}]},{"l":"Browser Exploitation","id":"r3kapig技能栈1.0 > PWN > 浏览器利用","c":[{"l":"JS Engine Internals","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎internal","c":[{"l":"mujs","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎internal > mujs"},{"l":"qjs","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎internal > qjs"},{"l":"V8","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎internal > V8"},{"l":"SpiderMonkey","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎internal > SpiderMonkey"},{"l":"JSC","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎internal > JSC"},{"l":"CharaCore","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎internal > CharaCore"},{"l":"JerryScript","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎internal > JerryScript"}]},{"l":"JS Engine Exploitation","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎利用","c":[{"l":"Array Out-of-Bounds","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎利用 > 数组越界"},{"l":"JIT Optimization","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎利用 > JIT优化"},{"l":"FakeObj & AddrOf Primitives","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎利用 > FakeObj和AddrOf利用原语"},{"l":"Use-After-Free","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎利用 > Use-After-Free"},{"l":"WASM","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎利用 > WASM"},{"l":"Heap Feng Shui","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > JS引擎利用 > 堆风水"}]},{"l":"Sandbox Escape","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > 沙盒逃逸","c":[{"l":"Chrome Sandbox","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > 沙盒逃逸 > Chrome Sandbox","c":[{"l":"mojo","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > 沙盒逃逸 > Chrome Sandbox > mojo"},{"l":"IPC","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > 沙盒逃逸 > Chrome Sandbox > IPC"}]},{"l":"IE Sandbox","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > 沙盒逃逸 > IE Sandbox","c":[{"l":"LPC port","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > 沙盒逃逸 > IE Sandbox > LPC port"},{"l":"RPC message","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > 沙盒逃逸 > IE Sandbox > RPC message"}]},{"l":"Firefox Sandbox","id":"r3kapig技能栈1.0 > PWN > 浏览器利用 > 沙盒逃逸 > Firefox Sandbox"}]}]},{"l":"VM Escape","id":"r3kapig技能栈1.0 > PWN > 虚拟机逃逸","c":[{"l":"Libc VM","id":"r3kapig技能栈1.0 > PWN > 虚拟机逃逸 > Libc虚拟机"},{"l":"Unicorn VM","id":"r3kapig技能栈1.0 > PWN > 虚拟机逃逸 > Unicorn虚拟机"},{"l":"Qemu","id":"r3kapig技能栈1.0 > PWN > 虚拟机逃逸 > Qemu"},{"l":"VMware","id":"r3kapig技能栈1.0 > PWN > 虚拟机逃逸 > VMware"},{"l":"VBox","id":"r3kapig技能栈1.0 > PWN > 虚拟机逃逸 > VBox"},{"l":"HyperV","id":"r3kapig技能栈1.0 > PWN > 虚拟机逃逸 > HyperV"},{"l":"Parallel","id":"r3kapig技能栈1.0 > PWN > 虚拟机逃逸 > Parallel"}]},{"l":"IoT hacking","id":"r3kapig技能栈1.0 > PWN > IoT hacking","c":[{"l":"Embedded Instruction Sets","id":"r3kapig技能栈1.0 > PWN > IoT hacking > 嵌入式指令集","c":[{"l":"ARM","id":"r3kapig技能栈1.0 > PWN > IoT hacking > 嵌入式指令集 > ARM"},{"l":"MIPS","id":"r3kapig技能栈1.0 > PWN > IoT hacking > 嵌入式指令集 > MIPS"},{"l":"RISC-V","id":"r3kapig技能栈1.0 > PWN > IoT hacking > 嵌入式指令集 > RISC-V"}]},{"l":"Hardware Debugging Knowledge","id":"r3kapig技能栈1.0 > PWN > IoT hacking > 硬件调试知识"},{"l":"Near-Field Wireless Protocols","id":"r3kapig技能栈1.0 > PWN > IoT hacking > 近场无线协议","c":[{"l":"Bluetooth","id":"r3kapig技能栈1.0 > PWN > IoT hacking > 近场无线协议 > 蓝牙"},{"l":"Zigbee","id":"r3kapig技能栈1.0 > PWN > IoT hacking > 近场无线协议 > Zigbee"},{"l":"WIFI","id":"r3kapig技能栈1.0 > PWN > IoT hacking > 近场无线协议 > WIFI"}]},{"l":"Firmware Analysis Knowledge","id":"r3kapig技能栈1.0 > PWN > IoT hacking > 固件分析知识"}]},{"l":"Sandbox Escape","id":"r3kapig技能栈1.0 > PWN > 沙盒逃逸","c":[{"l":"Seccomp","id":"r3kapig技能栈1.0 > PWN > 沙盒逃逸 > Seccomp"},{"l":"Ptrace","id":"r3kapig技能栈1.0 > PWN > 沙盒逃逸 > Ptrace"},{"l":"chroot","id":"r3kapig技能栈1.0 > PWN > 沙盒逃逸 > chroot"},{"l":"docker","id":"r3kapig技能栈1.0 > PWN > 沙盒逃逸 > docker"}]},{"l":"Web Pwn","id":"r3kapig技能栈1.0 > PWN > Web Pwn","c":[{"l":"Cgi pwn","id":"r3kapig技能栈1.0 > PWN > Web Pwn > Cgi pwn"},{"l":"php pwn","id":"r3kapig技能栈1.0 > PWN > Web Pwn > php pwn"}]}]},{"l":"WEB","id":"r3kapig技能栈1.0 > WEB","c":[{"l":"SQL Injection","id":"r3kapig技能栈1.0 > WEB > SQL 注入","c":[{"l":"Union Query","id":"r3kapig技能栈1.0 > WEB > SQL 注入 > 联合查询"},{"l":"Time-Based Blind Injection","id":"r3kapig技能栈1.0 > WEB > SQL 注入 > 时间盲注"},{"l":"Error-Based Injection","id":"r3kapig技能栈1.0 > WEB > SQL 注入 > 报错注入"},{"l":"OOB","id":"r3kapig技能栈1.0 > WEB > SQL 注入 > OOB"}]},{"l":"XSS","id":"r3kapig技能栈1.0 > WEB > XSS","c":[{"l":"Reflected XSS","id":"r3kapig技能栈1.0 > WEB > XSS > 反射 XSS"},{"l":"Stored XSS","id":"r3kapig技能栈1.0 > WEB > XSS > 存储 XSS"},{"l":"DOM-XSS","id":"r3kapig技能栈1.0 > WEB > XSS > DOM-XSS"},{"l":"CSP Bypass","id":"r3kapig技能栈1.0 > WEB > XSS > CSP Bypass"},{"l":"RPO","id":"r3kapig技能栈1.0 > WEB > XSS > RPO"}]},{"l":"SSRF","id":"r3kapig技能栈1.0 > WEB > SSRF","c":[{"l":"Regex Bypass","id":"r3kapig技能栈1.0 > WEB > SSRF > 正则绕过"},{"l":"302 Redirect","id":"r3kapig技能栈1.0 > WEB > SSRF > 302 Redirect"},{"l":"DNS Rebinding","id":"r3kapig技能栈1.0 > WEB > SSRF > DNS Rebinding"},{"l":"Gopher","id":"r3kapig技能栈1.0 > WEB > SSRF > Gopher"},{"l":"FTP","id":"r3kapig技能栈1.0 > WEB > SSRF > FTP"}]},{"l":"RCE","id":"r3kapig技能栈1.0 > WEB > RCE"},{"l":"XXE","id":"r3kapig技能栈1.0 > WEB > XXE"},{"l":"Code Audit","id":"r3kapig技能栈1.0 > WEB > 代码审计","c":[{"l":"PHP","id":"r3kapig技能栈1.0 > WEB > 代码审计 > PHP","c":[{"l":"LFI","id":"r3kapig技能栈1.0 > WEB > 代码审计 > PHP > LFI"},{"l":"Deserialization","id":"r3kapig技能栈1.0 > WEB > 代码审计 > PHP > 反序列化"},{"l":"File Upload","id":"r3kapig技能栈1.0 > WEB > 代码审计 > PHP > 文件上传"}]},{"l":"Python","id":"r3kapig技能栈1.0 > WEB > 代码审计 > Python","c":[{"l":"SSTI","id":"r3kapig技能栈1.0 > WEB > 代码审计 > Python > SSTI"},{"l":"Deserialization","id":"r3kapig技能栈1.0 > WEB > 代码审计 > Python > 反序列化"}]},{"l":"Nodejs","id":"r3kapig技能栈1.0 > WEB > 代码审计 > Nodejs","c":[{"l":"Prototype Pollution","id":"r3kapig技能栈1.0 > WEB > 代码审计 > Nodejs > 原型链污染"}]},{"l":"Java","id":"r3kapig技能栈1.0 > WEB > 代码审计 > Java","c":[{"l":"Deserialization","id":"r3kapig技能栈1.0 > WEB > 代码审计 > Java > 反序列化"}]}]}]},{"l":"REVERSE","id":"r3kapig技能栈1.0 > REVERSE","c":[{"l":"Fundamentals","id":"r3kapig技能栈1.0 > REVERSE > 基础知识","c":[{"l":"Assembly & Disassembly","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 汇编与反汇编","course":"CPSC 213","c":[{"l":"x86","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 汇编与反汇编 > x86"},{"l":"arm","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 汇编与反汇编 > arm"},{"l":"mips","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 汇编与反汇编 > mips"}]},{"l":"Executable File Formats","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式","c":[{"l":"Portable Executable","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式 > PE","c":[{"l":"NT Header","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式 > PE > NT头"},{"l":"Section Table","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式 > PE > 段表"},{"l":"Import Table","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式 > PE > 导入表"},{"l":"Export Table","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式 > PE > 导出表"}]},{"l":"ELF","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式 > ELF","c":[{"l":"Section Table","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式 > ELF > 段表"},{"l":"Symbol Table","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式 > ELF > 符号表"}]},{"l":"APK","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式 > APK","c":[{"l":"Packing & Signing","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 可执行文件格式 > APK > 打包与签名"}]}]},{"l":"Debugging Principles","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 调试原理","c":[{"l":"Breakpoint Principles","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 调试原理 > 断点原理","c":[{"l":"Software Breakpoints","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 调试原理 > 断点原理 > 软件断点","course":"CPSC 210"},{"l":"Hardware Breakpoints","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 调试原理 > 断点原理 > 硬件断点"},{"l":"Memory Breakpoints","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 调试原理 > 断点原理 > 内存断点"},{"l":"Single-Step Breakpoints","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 调试原理 > 断点原理 > 单步断点"}]},{"l":"Debug Interface","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 调试原理 > 调试接口"},{"l":"Anti-Debug Detection","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 调试原理 > 反调试检测"},{"l":"Debug Symbols","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 调试原理 > 调试符号"}]},{"l":"Compiler Principles","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 编译原理","c":[{"l":"Syntax Tree","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 编译原理 > 语法树"},{"l":"Intermediate Code Generation","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 编译原理 > 中间代码生成"},{"l":"Code Optimization","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 编译原理 > 代码优化"},{"l":"Machine Code Generation","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 编译原理 > 机器码生成"},{"l":"Control Flow Graph","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 编译原理 > 控制流程图"},{"l":"Data Structures & vtables","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 编译原理 > 数据结构与虚函数表"}]},{"l":"Operating Systems","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 操作系统","c":[{"l":"Program Loading","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 操作系统 > 程序加载"},{"l":"Processes & Threads","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 操作系统 > 进程线程"},{"l":"System Calls","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 操作系统 > 系统调用"},{"l":"Stack & Heap","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 操作系统 > 栈与堆"},{"l":"CPU Virtualization","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 操作系统 > CPU虚拟化"},{"l":"Protected Mode","id":"r3kapig技能栈1.0 > REVERSE > 基础知识 > 操作系统 > 保护模式"}]}]},{"l":"Tool Usage","id":"r3kapig技能栈1.0 > REVERSE > 工具使用","c":[{"l":"Static Analysis","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 静态分析","c":[{"l":"Tools","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 静态分析 > 工具","c":[{"l":"IDA","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 静态分析 > 工具 > ida"},{"l":"Ghidra","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 静态分析 > 工具 > ghidra"},{"l":"Jeb","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 静态分析 > 工具 > jeb"}]},{"l":"Interaction Analysis","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 静态分析 > 交互分析"},{"l":"Analysis Scripts","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 静态分析 > 分析脚本"}]},{"l":"Dynamic Analysis","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 动态分析","c":[{"l":"Tools","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 动态分析 > 工具","c":[{"l":"x64dbg","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 动态分析 > 工具 > x64dbg"},{"l":"gdb","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 动态分析 > 工具 > gdb"},{"l":"windbg","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 动态分析 > 工具 > windbg"},{"l":"frida","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 动态分析 > 工具 > frida"}]},{"l":"Breakpoint Setup","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 动态分析 > 断点设置"},{"l":"Trace Execution","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 动态分析 > 跟踪运行"},{"l":"Debug Scripts","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 动态分析 > 调试脚本"}]},{"l":"Emulation & Symbolic Execution","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 模拟执行与符号执行","c":[{"l":"unicorn","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 模拟执行与符号执行 > unicorn"},{"l":"miasm","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 模拟执行与符号执行 > miasm"},{"l":"triton","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 模拟执行与符号执行 > triton"},{"l":"pin","id":"r3kapig技能栈1.0 > REVERSE > 工具使用 > 模拟执行与符号执行 > pin"}]}]},{"l":"Language Features","id":"r3kapig技能栈1.0 > REVERSE > 语言特征","c":[{"l":"cpp","id":"r3kapig技能栈1.0 > REVERSE > 语言特征 > cpp"},{"l":"golang","id":"r3kapig技能栈1.0 > REVERSE > 语言特征 > golang"},{"l":"wasm","id":"r3kapig技能栈1.0 > REVERSE > 语言特征 > wasm"},{"l":"dot net","id":"r3kapig技能栈1.0 > REVERSE > 语言特征 > dot net"}]},{"l":"Common Frameworks","id":"r3kapig技能栈1.0 > REVERSE > 常见框架","c":[{"l":"socket","id":"r3kapig技能栈1.0 > REVERSE > 常见框架 > socket"},{"l":"Multithreading","id":"r3kapig技能栈1.0 > REVERSE > 常见框架 > 多线程"},{"l":"Debuggers","id":"r3kapig技能栈1.0 > REVERSE > 常见框架 > 调试器"},{"l":"MFC","id":"r3kapig技能栈1.0 > REVERSE > 常见框架 > MFC"},{"l":"Kernel Drivers","id":"r3kapig技能栈1.0 > REVERSE > 常见框架 > 内核驱动"}]},{"l":"Anti-Obfuscation","id":"r3kapig技能栈1.0 > REVERSE > 混淆对抗","c":[{"l":"Junk Instructions","id":"r3kapig技能栈1.0 > REVERSE > 混淆对抗 > 垃圾指令"},{"l":"Control Flow Flattening","id":"r3kapig技能栈1.0 > REVERSE > 混淆对抗 > 控制流平坦化"},{"l":"Code Virtualization","id":"r3kapig技能栈1.0 > REVERSE > 混淆对抗 > 代码虚拟化"}]},{"l":"Common Algorithms","id":"r3kapig技能栈1.0 > REVERSE > 常见算法","c":[{"l":"Encoding Algorithms","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 编码算法","c":[{"l":"Base64","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 编码算法 > base64"},{"l":"Hex","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 编码算法 > hex"},{"l":"urlencode","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 编码算法 > urlencode"}]},{"l":"Encryption Algorithms","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 加密算法","c":[{"l":"AES","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 加密算法 > AES"},{"l":"RSA","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 加密算法 > RSA"},{"l":"DES","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 加密算法 > DES"}]},{"l":"Compression Algorithms","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 压缩算法","c":[{"l":"lzma","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 压缩算法 > lzma"},{"l":"Huffman","id":"r3kapig技能栈1.0 > REVERSE > 常见算法 > 压缩算法 > Huffman"}]}]}]}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const COLORS = {CRYPTO:'crypto',MISC:'misc',PWN:'pwn',WEB:'web',REVERSE:'reverse'};
+let totalNodes=0, totalLeaves=0;
+
+// Snapshot of the page's own source, captured BEFORE rendering populates the tree.
+// Used by the Export button to produce a clean standalone file with edits baked in.
+const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+// ---- overrides persistence (localStorage; falls back to in-memory) ----
+// ov[id] = { l?:label, t?:translation, c?:course }  (each field optional)
+const LSKEY='r3kapig_overrides_v2';
+let ov={};
+try{ ov=JSON.parse(localStorage.getItem(LSKEY)||'{}'); }catch(e){ ov={}; }
+// migrate old course-only store if present
+try{
+  const old=JSON.parse(localStorage.getItem('r3kapig_course_tags_v1')||'null');
+  if(old){ for(const id in old){ (ov[id]=ov[id]||{}).c=old[id]; } saveOv(); localStorage.removeItem('r3kapig_course_tags_v1'); }
+}catch(e){}
+function saveOv(){ try{ localStorage.setItem(LSKEY, JSON.stringify(ov)); }catch(e){} }
+
+// ---- deletions ----
+const DELKEY='r3kapig_deleted_v1';
+let del={};
+try{ del=JSON.parse(localStorage.getItem(DELKEY)||'{}'); }catch(e){ del={}; }
+function saveDel(){ try{ localStorage.setItem(DELKEY, JSON.stringify(del)); }catch(e){} }
+function isDel(n){ return !!del[n.id]; }
+
+function labelOf(n){ const o=ov[n.id]; return (o&&'l'in o)?o.l:n.l; }
+function trOf(n){    const o=ov[n.id]; return (o&&'t'in o)?o.t:(n.t||''); }
+function courseOf(n){const o=ov[n.id]; return (o&&'c'in o)?o.c:(n.course||''); }
+// set a field; if equal to original default, drop the override; clean empty records
+function setField(n, field, value, def){
+  if(value===def){ if(ov[n.id]) delete ov[n.id][field]; }
+  else { (ov[n.id]=ov[n.id]||{})[field]=value; }
+  if(ov[n.id] && Object.keys(ov[n.id]).length===0) delete ov[n.id];
+  saveOv();
+}
+
+function countLeaves(n){ if(isDel(n)) return 0; if(!n.c) return 1; return n.c.reduce((s,k)=>s+countLeaves(k),0);}
+
+function coursePill(n){
+  const code=courseOf(n);
+  const span=document.createElement('span');
+  span.className='course '+(code?'set':'empty');
+  span.textContent=code||'+ 课程';
+  span.title=code?'点击编辑课程号':'点击添加课程号';
+  span.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); editCourse(n, span); });
+  return span;
+}
+function editCourse(n, pill){
+  const input=document.createElement('input');
+  input.className='course-input'; input.value=courseOf(n); input.placeholder='e.g. CPSC 213';
+  pill.replaceWith(input); input.focus(); input.select();
+  let done=false;
+  function commit(){ if(done)return; done=true; setField(n,'c',input.value.trim(),n.course||''); input.replaceWith(coursePill(n)); refreshMeta(); }
+  input.addEventListener('keydown',e=>{ if(e.key==='Enter')commit(); if(e.key==='Escape'){done=true;input.replaceWith(coursePill(n));} });
+  input.addEventListener('blur',commit);
+}
+
+// ---- label + translation area (editable) ----
+function renderWrap(n, wrap){
+  wrap.innerHTML='';
+  const lbl=document.createElement('span'); lbl.className='lbl'; lbl.textContent=labelOf(n);
+  wrap.appendChild(lbl);
+  const t=trOf(n);
+  if(t){ const tr=document.createElement('span'); tr.className='tr'; tr.textContent='('+t+')'; wrap.appendChild(tr); }
+}
+function editBtn(n, wrap){
+  const b=document.createElement('span');
+  b.className='editbtn'; b.textContent='✎'; b.title='编辑标签与翻译';
+  b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); enterEdit(n, wrap); });
+  return b;
+}
+function enterEdit(n, wrap){
+  const li=document.createElement('input'); li.className='ed-lbl'; li.value=labelOf(n); li.placeholder='标签';
+  const ti=document.createElement('input'); ti.className='ed-tr';  ti.value=trOf(n);    ti.placeholder='英文翻译（可选）';
+  const ok=document.createElement('span'); ok.className='ed-act ok'; ok.textContent='✓'; ok.title='保存';
+  const no=document.createElement('span'); no.className='ed-act no'; no.textContent='✕'; no.title='取消';
+  wrap.innerHTML=''; wrap.append(li,ti,ok,no);
+  li.focus(); li.select();
+  let done=false;
+  function finish(commit){
+    if(done)return; done=true;
+    if(commit){
+      const lv=li.value.trim();
+      setField(n,'l', lv===''?n.l:lv, n.l);     // empty label falls back to original
+      setField(n,'t', ti.value.trim(), n.t||'');
+    }
+    renderWrap(n, wrap);
+  }
+  ok.addEventListener('mousedown',e=>{e.preventDefault(); finish(true);});
+  no.addEventListener('mousedown',e=>{e.preventDefault(); finish(false);});
+  [li,ti].forEach(inp=>inp.addEventListener('keydown',e=>{ if(e.key==='Enter')finish(true); if(e.key==='Escape')finish(false); }));
+  wrap.addEventListener('focusout',()=>{ setTimeout(()=>{ if(!done && !wrap.contains(document.activeElement)) finish(true); },0); });
+}
+
+// ---- delete with undo ----
+function delBtn(n){
+  const b=document.createElement('span');
+  b.className='delbtn'; b.textContent='🗑'; b.title='删除该节点';
+  b.addEventListener('click',e=>{
+    e.preventDefault(); e.stopPropagation();
+    const isBranch=!!(n.c && n.c.some(c=>!isDel(c)));
+    if(isBranch){
+      const cnt=countLeaves(n);
+      if(!confirm(`删除「${labelOf(n)}」及其下 ${cnt} 个技能点？`)) return;
+    }
+    del[n.id]=true; saveDel(); renderAll();
+    showToast(`已删除「${labelOf(n)}」`, ()=>{ delete del[n.id]; saveDel(); renderAll(); });
+  });
+  return b;
+}
+let toastTimer=null;
+function showToast(msg, undoFn){
+  const t=document.getElementById('toast');
+  t.innerHTML='';
+  const span=document.createElement('span'); span.textContent=msg;
+  const u=document.createElement('span'); u.className='undo'; u.textContent='↩ 撤销';
+  u.addEventListener('click',()=>{ clearTimeout(toastTimer); t.classList.remove('show'); undoFn(); });
+  t.append(span,u);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'), 6000);
+}
+
+function node(n, colorVar){
+  if(!n.c){
+    totalNodes++; totalLeaves++;
+    const d=document.createElement('div');
+    d.className='leaf';
+    d.style.setProperty('--c',`var(--${colorVar})`);
+    d.innerHTML=`<span class="leaf-dot">▪</span>`;
+    const wrap=document.createElement('span'); wrap.className='lblwrap'; renderWrap(n, wrap);
+    d.appendChild(wrap);
+    d.insertAdjacentHTML('beforeend','<span class="spacer"></span>');
+    d.appendChild(editBtn(n, wrap));
+    d.appendChild(delBtn(n));
+    d.appendChild(coursePill(n));
+    return d;
+  }
+  totalNodes++;
+  const det=document.createElement('details');
+  det.className='branch'; det.dataset.id=n.id; det.open=openSet.has(n.id);
+  det.style.setProperty('--c',`var(--${colorVar})`);
+  const sum=document.createElement('summary');
+  sum.innerHTML=`<span class="tw">▶</span>`;
+  const wrap=document.createElement('span'); wrap.className='lblwrap'; renderWrap(n, wrap);
+  sum.appendChild(wrap);
+  sum.insertAdjacentHTML('beforeend',`<span class="bcount">${countLeaves(n)}</span><span class="spacer"></span>`);
+  sum.appendChild(editBtn(n, wrap));
+  sum.appendChild(delBtn(n));
+  sum.appendChild(coursePill(n));
+  det.appendChild(sum);
+  const kids=document.createElement('div');kids.className='kids';
+  n.c.forEach(c=>{ if(!isDel(c)) kids.appendChild(node(c,colorVar)); });
+  det.appendChild(kids);
+  return det;
+}
+
+function gloss(t){ return t ? `<span class="tr">(${esc(t)})</span>` : ''; }
+
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+const tree=document.getElementById('tree');
+const statsEl=document.getElementById('stats');
+let openSet=new Set();
+let firstRender=true;
+
+function buildCategory(cat){
+  const cv=COLORS[cat.l]||'crypto';
+  const det=document.createElement('details');
+  det.className='cat'; det.dataset.id=cat.id;
+  det.open = firstRender ? true : openSet.has(cat.id);
+  det.style.setProperty('--c',`var(--${cv})`);
+  const sum=document.createElement('summary');
+  sum.innerHTML=`<span class="tw">▶</span>`;
+  const wrap=document.createElement('span'); wrap.className='lblwrap'; renderWrap(cat, wrap);
+  sum.appendChild(wrap);
+  sum.insertAdjacentHTML('beforeend',`<span class="count">${countLeaves(cat)} skills</span><span class="spacer"></span>`);
+  sum.appendChild(editBtn(cat, wrap));
+  sum.appendChild(delBtn(cat));
+  det.appendChild(sum);
+  const kids=document.createElement('div');kids.className='kids';
+  cat.c.forEach(c=>{ if(!isDel(c)) kids.appendChild(node(c,cv)); });
+  det.appendChild(kids);
+  return det;
+}
+
+function renderAll(){
+  // preserve open branches + scroll
+  if(!firstRender){
+    openSet=new Set();
+    tree.querySelectorAll('details[open]').forEach(d=>{ if(d.dataset.id) openSet.add(d.dataset.id); });
+  }
+  const y=window.scrollY;
+  totalNodes=0; totalLeaves=0;
+  tree.innerHTML=''; statsEl.innerHTML='';
+  DATA.c.forEach(cat=>{ if(!isDel(cat)) tree.appendChild(buildCategory(cat)); });
+  // stats cards
+  DATA.c.forEach(cat=>{
+    if(isDel(cat)) return;
+    const cv=COLORS[cat.l]||'crypto';
+    const s=document.createElement('div');
+    s.className='stat'; s.style.setProperty('--c',`var(--${cv})`);
+    s.innerHTML=`<div class="name">${esc(labelOf(cat))}</div><div class="num">${countLeaves(cat)}</div><div class="lbl">技能点</div>`;
+    s.onclick=()=>{
+      const target=[...tree.querySelectorAll('.cat')].find(d=>d.dataset.id===cat.id);
+      if(target){ target.open=true; target.scrollIntoView({behavior:'smooth',block:'start'}); }
+    };
+    statsEl.appendChild(s);
+  });
+  refreshMeta();
+  if(!firstRender){
+    window.scrollTo(0,y);
+    if(typeof taggedOnly!=='undefined' && taggedOnly) applyTaggedFilter();
+    if(q && q.value.trim()) q.dispatchEvent(new Event('input'));
+  }
+  firstRender=false;
+}
+renderAll();
+
+function countTagged(){
+  let n=0;
+  (function rec(o){ if(isDel(o)) return; if(courseOf(o)) n++; (o.c||[]).forEach(rec); })(DATA);
+  return n;
+}
+function refreshMeta(){
+  const domains=DATA.c.filter(c=>!isDel(c)).length;
+  document.getElementById('meta').textContent=`// ${domains} domains · ${totalNodes} nodes · ${totalLeaves} leaf skills · ${countTagged()} tagged`;
+}
+// keep meta fresh after edits
+document.addEventListener('focusout',e=>{ if(e.target.classList&&e.target.classList.contains('course-input')) setTimeout(refreshMeta,0); });
+
+// expand / collapse
+document.getElementById('expand').onclick=()=>tree.querySelectorAll('details').forEach(d=>d.open=true);
+document.getElementById('collapse').onclick=()=>{tree.querySelectorAll('details').forEach(d=>d.open=false);tree.querySelectorAll('.cat').forEach(d=>d.open=true);};
+
+// tagged-only filter
+let taggedOnly=false;
+const taggedBtn=document.getElementById('tagged');
+taggedBtn.onclick=()=>{
+  taggedOnly=!taggedOnly;
+  taggedBtn.textContent= taggedOnly ? '◨ 显示全部' : '◧ 仅看已标注';
+  taggedBtn.style.color = taggedOnly ? 'var(--accent)' : '';
+  taggedBtn.style.borderColor = taggedOnly ? 'var(--accent)' : '';
+  applyTaggedFilter();
+};
+function applyTaggedFilter(){
+  function hasPill(el){ const p=el.querySelector(':scope>.course, :scope>summary>.course'); return p && p.classList.contains('set'); }
+  function walk(el){
+    if(el.classList.contains('leaf')){
+      const show=!taggedOnly || hasPill(el);
+      el.classList.toggle('hidden',!show); return show;
+    }
+    let childMatch=false;
+    const kids=el.querySelector(':scope>.kids');
+    if(kids){[...kids.children].forEach(c=>{ if(walk(c)) childMatch=true; });}
+    const self=hasPill(el);
+    const show=!taggedOnly || self || childMatch;
+    el.classList.toggle('hidden',!show);
+    if(taggedOnly && show) el.open=true;
+    return show;
+  }
+  [...tree.children].forEach(walk);
+}
+
+// reset tags
+document.getElementById('resetTags').onclick=()=>{
+  if(!confirm('清除你所有的自定义编辑（标签、翻译、课程、删除），恢复默认？')) return;
+  ov={}; saveOv(); del={}; saveDel();
+  location.reload();
+};
+
+// ---- export current (edited) state as a standalone static HTML file ----
+function exportStatic(){
+  // Merge overrides into the data so the snapshot's defaults ARE the edited values.
+  function merge(n){
+    const o={l: labelOf(n), id: n.id};
+    const t=trOf(n);     if(t) o.t=t;
+    const c=courseOf(n); if(c) o.course=c;
+    if(n.c){
+      const kids=n.c.filter(ch=>!isDel(ch)).map(merge);
+      if(kids.length) o.c=kids;   // emptied branches become leaves
+    }
+    return o;
+  }
+  const merged=merge(DATA);
+  // Escape any "</" so a stray sequence can't close the <script> tag early; JSON.parse restores it.
+  const json=JSON.stringify(merged).replace(/<\//g,'<\\/');
+  // Swap the embedded data block in the pristine template with the merged data.
+  const html=PRISTINE_HTML.replace(
+    /(<script id="data" type="application\/json">)[\s\S]*?(<\/script>)/,
+    (m,a,b)=> a + json + b
+  );
+  const stamp=new Date().toISOString().slice(0,10);
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`r3kapig_skill_tree_${stamp}.html`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+document.getElementById('exportBtn').onclick=exportStatic;
+
+// search
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{
+  const term=q.value.trim().toLowerCase();
+  // clear marks
+  tree.querySelectorAll('mark').forEach(m=>{const p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize();});
+  if(!term){
+    tree.querySelectorAll('.hidden').forEach(e=>e.classList.remove('hidden'));
+    tree.querySelectorAll('details').forEach(d=>{d.open=d.classList.contains('cat');});
+    return;
+  }
+  function txt(el){return el?el.textContent.toLowerCase():'';}
+  function walk(el){
+    if(el.classList.contains('leaf')){
+      const lbl=el.querySelector('.lblwrap>.lbl'), tr=el.querySelector('.lblwrap>.tr'), co=el.querySelector('.course.set');
+      const hit=txt(lbl).includes(term)||txt(tr).includes(term)||txt(co).includes(term);
+      if(hit){highlight(lbl,term); if(tr)highlight(tr,term);}
+      el.classList.toggle('hidden',!hit);
+      return hit;
+    }
+    const sumLbl=el.querySelector(':scope>summary>.lblwrap>.lbl');
+    const sumTr=el.querySelector(':scope>summary>.lblwrap>.tr');
+    const sumCo=el.querySelector(':scope>summary>.course.set');
+    const selfHit=txt(sumLbl).includes(term)||txt(sumTr).includes(term)||txt(sumCo).includes(term);
+    let childMatch=false;
+    const kids=el.querySelector(':scope>.kids');
+    if(kids){[...kids.children].forEach(c=>{if(walk(c))childMatch=true;});}
+    const show=selfHit||childMatch;
+    el.classList.toggle('hidden',!show);
+    if(show){el.open=true; if(selfHit){highlight(sumLbl,term); if(sumTr)highlight(sumTr,term);}}
+    return show;
+  }
+  [...tree.children].forEach(walk);
+});
+function highlight(el,term){
+  if(!el)return;
+  const t=el.textContent, i=t.toLowerCase().indexOf(term);
+  if(i<0)return;
+  el.innerHTML=esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+term.length))+'</mark>'+esc(t.slice(i+term.length));
+}
+</script></body></html>
